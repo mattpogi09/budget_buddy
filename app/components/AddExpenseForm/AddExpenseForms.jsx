@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import ExpenseFormFields from './ExpenseFormFields';
 import styles from './styles';
@@ -14,10 +14,20 @@ export default function AddExpenseForm({ onClose, onAddExpense, existingCategori
   });
 
   const handleSubmit = () => {
-    if (!formData.amount || !formData.description) return;
+    // Validate required fields
+    if (!formData.amount || !formData.description) {
+      alert('Please fill in both Amount and Description');
+      return;
+    }
+
+    const parsedAmount = parseFloat(formData.amount);
+    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+      alert('Please enter a valid amount');
+      return;
+    }
 
     onAddExpense({
-      amount: parseFloat(formData.amount),
+      amount: parsedAmount,
       category: formData.category,
       description: formData.description,
       date: formData.date,
@@ -26,6 +36,9 @@ export default function AddExpenseForm({ onClose, onAddExpense, existingCategori
   };
 
   const updateFormData = (key) => (text) => setFormData(prev => ({ ...prev, [key]: text }));
+
+  // Check if form is valid
+  const isFormValid = formData.amount && formData.description && parseFloat(formData.amount) > 0;
 
   return (
     <View style={styles.container}>
@@ -43,13 +56,13 @@ export default function AddExpenseForm({ onClose, onAddExpense, existingCategori
           </TouchableOpacity>
         </View>
 
-        <View style={styles.body}>
+        <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           <ExpenseFormFields
             formData={formData}
             updateFormData={updateFormData}
             existingCategories={existingCategories}
           />
-        </View>
+        </ScrollView>
 
         <View style={styles.footer}>
           <TouchableOpacity
@@ -61,8 +74,12 @@ export default function AddExpenseForm({ onClose, onAddExpense, existingCategori
           </TouchableOpacity>
           
           <TouchableOpacity
-            style={styles.buttonSubmit}
+            style={[
+              styles.buttonSubmit,
+              !isFormValid && styles.buttonSubmitDisabled
+            ]}
             onPress={handleSubmit}
+            disabled={!isFormValid}
           >
             <MaterialIcons name="check" size={20} color="white" />
             <Text style={styles.buttonSubmitText}>Add Expense</Text>

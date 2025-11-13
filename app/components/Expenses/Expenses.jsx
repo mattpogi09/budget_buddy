@@ -5,14 +5,17 @@ import ExpenseList from '../ExpenseList/ExpenseList';
 import AddExpenseForm from '../AddExpenseForm/AddExpenseForms';
 import styles from './styles';
 
-export default function Expenses({ expenses, addExpense }) {
+export default function Expenses({ expenses, addExpense, deleteExpense }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
 
-  // Get unique categories
-  const categories = ['all', ...Array.from(new Set(expenses.map(e => e.category)))];
+  // Predefined categories + unique categories from expenses
+  const predefinedCategories = ['Food', 'Transport', 'Entertainment', 'Shopping', 'Bills', 'Health', 'Other'];
+  const expenseCategories = Array.from(new Set(expenses.map(e => e.category)));
+  const allCategories = Array.from(new Set([...predefinedCategories, ...expenseCategories]));
+  const categories = ['all', ...allCategories];
 
   // Filter expenses
   const filteredExpenses = expenses.filter(expense => {
@@ -69,7 +72,7 @@ export default function Expenses({ expenses, addExpense }) {
       </Text>
 
       {/* Expense List */}
-      <ExpenseList expenses={filteredExpenses} />
+      <ExpenseList expenses={filteredExpenses} onDeleteExpense={deleteExpense} />
 
       {/* Category Picker Modal */}
       <Modal

@@ -97,5 +97,14 @@ export default StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: '#1e293b',
+    marginRight: 8,
+  },
+  deleteButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#fee2e2',
+  },
+  cardWrapper: {
+    marginBottom: 12,
   },
 });

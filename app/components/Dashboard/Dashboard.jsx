@@ -3,11 +3,14 @@ import { ScrollView, View, Text } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import styles, { categoryConfig } from './styles';
 
-export default function Dashboard({ expenses, weeklyBudget }) {
+export default function Dashboard({ expenses = [], weeklyBudget = 500 }) {
   // Calculate this week's expenses (last 7 days)
   const today = new Date();
+  today.setHours(23, 59, 59, 999); // End of today
+  
   const sevenDaysAgo = new Date(today);
   sevenDaysAgo.setDate(today.getDate() - 7);
+  sevenDaysAgo.setHours(0, 0, 0, 0); // Start of 7 days ago
 
   const weeklyExpenses = expenses.filter(expense => {
     const expenseDate = new Date(expense.date);
@@ -16,7 +19,7 @@ export default function Dashboard({ expenses, weeklyBudget }) {
 
   const totalSpent = weeklyExpenses.reduce((sum, expense) => sum + expense.amount, 0);
   const remaining = weeklyBudget - totalSpent;
-  const percentageUsed = (totalSpent / weeklyBudget) * 100;
+  const percentageUsed = weeklyBudget > 0 ? (totalSpent / weeklyBudget) * 100 : 0;
 
   // Category breakdown
   const categoryTotals = weeklyExpenses.reduce((acc, expense) => {

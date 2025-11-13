@@ -43,7 +43,7 @@ export default StyleSheet.create({
     },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
+    elevation: 4,
   },
   headerContainer: {
     marginBottom: 16,

@@ -1,84 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, StatusBar } from 'react-native';
 import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Dashboard from './components/Dashboard/Dashboard';
 import Expenses from './components/Expenses/Expenses';
 import About from './components/About/About';
 import initialExpenses from './initialExpenses';
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-  },
-  header: {
-    backgroundColor: '#ffffff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  headerIcon: {
-    marginRight: 12,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#10b981',
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: '#64748b',
-    marginTop: 2,
-  },
-  content: {
-    flex: 1,
-  },
-  bottomNav: {
-    flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    borderTopWidth: 1,
-    borderTopColor: '#e2e8f0',
-    paddingBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 8,
-  },
-  navItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-  },
-  navIcon: {
-    marginBottom: 4,
-    opacity: 0.5,
-  },
-  navIconActive: {
-    opacity: 1,
-  },
-  navLabel: {
-    fontSize: 12,
-    color: '#94a3b8',
-  },
-  navLabelActive: {
-    color: '#10b981',
-    fontWeight: '600',
-  },
-});
-
+import styles from './styles';
 
 export default function App() {
   const [expenses, setExpenses] = useState(initialExpenses);
@@ -89,8 +17,15 @@ export default function App() {
     const newExpense = {
       ...expense,
       id: Date.now().toString(),
+      date: expense.date || new Date().toISOString().split('T')[0],
     };
     setExpenses([newExpense, ...expenses]);
+    console.log('Added expense:', newExpense);
+  };
+
+  const deleteExpense = (id) => {
+    setExpenses(expenses.filter(expense => expense.id !== id));
+    console.log('Deleted expense:', id);
   };
 
   const tabs = [
@@ -126,7 +61,7 @@ export default function App() {
             <Dashboard expenses={expenses} weeklyBudget={weeklyBudget} />
           )}
           {activeTab === 'expenses' && (
-            <Expenses expenses={expenses} addExpense={addExpense} />
+            <Expenses expenses={expenses} addExpense={addExpense} deleteExpense={deleteExpense} />
           )}
           {activeTab === 'about' && <About />}
         </View>

@@ -1,11 +1,26 @@
 import React, { useState } from 'react';
-import { ScrollView, View, Text, Pressable, Modal } from 'react-native';
+import { ScrollView, View, Text, Pressable, Modal, TouchableOpacity, Alert } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import ExpenseDetail from '../ExpenseDetail/ExpenseDetail';
 import styles, { categoryConfig, getDefaultConfig } from './styles';
 
-export default function ExpenseList({ expenses }) {
+export default function ExpenseList({ expenses, onDeleteExpense }) {
   const [selectedExpense, setSelectedExpense] = useState(null);
+
+  const handleDelete = (expense) => {
+    Alert.alert(
+      'Delete Expense',
+      `Are you sure you want to delete "${expense.description}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => onDeleteExpense(expense.id),
+        },
+      ]
+    );
+  };
 
   if (expenses.length === 0) {
     return (
@@ -33,11 +48,11 @@ export default function ExpenseList({ expenses }) {
             const config = categoryConfig[expense.category] || getDefaultConfig();
             
             return (
-              <Pressable
-                key={expense.id}
-                onPress={() => setSelectedExpense(expense)}
-              >
-                <View style={styles.card}>
+              <View key={expense.id} style={styles.cardWrapper}>
+                <Pressable
+                  onPress={() => setSelectedExpense(expense)}
+                  style={styles.card}
+                >
                   <View style={styles.cardContent}>
                     <View style={[styles.iconContainer, { backgroundColor: config.bgColor }]}>
                       <MaterialIcons
@@ -72,9 +87,19 @@ export default function ExpenseList({ expenses }) {
                     <Text style={styles.amount}>
                       ${expense.amount.toFixed(2)}
                     </Text>
+
+                    <TouchableOpacity
+                      style={styles.deleteButton}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleDelete(expense);
+                      }}
+                    >
+                      <MaterialIcons name="delete" size={20} color="#ef4444" />
+                    </TouchableOpacity>
                   </View>
-                </View>
-              </Pressable>
+                </Pressable>
+              </View>
             );
           })}
         </View>
